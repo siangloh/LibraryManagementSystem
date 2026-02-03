@@ -1,0 +1,115 @@
+﻿<UserControl x:Class="LibraryManagementSystem.Views.AdminBorrowingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:LibraryManagementSystem.Views"
+             xmlns:conv="clr-namespace:LibraryManagementSystem.Converters"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibilityConverter"/>
+    </UserControl.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border CornerRadius="5"
+                BorderThickness="1"
+                BorderBrush="#CCC"
+                Height="32"
+                Padding="5">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         BorderThickness="0"
+                         VerticalContentAlignment="Center"
+                         Background="Transparent" />
+
+                    <Button Grid.Column="1"
+                        Content="✖"
+                        Width="24"
+                        Height="24"
+                        Margin="0,-2,0,0"
+                        Command="{Binding ClearSearchCommand}"
+                        Visibility="{Binding SearchText, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="Gray"/>
+                </Grid>
+            </Border>
+
+            <Button Grid.Column="1"
+                Content="Search"
+                Margin="10,0"
+                Padding="15,5"
+                Command="{Binding SearchCommand}"/>
+
+            <Button Grid.Column="2"
+                Content="Add Borrow Record"
+                Padding="15,5"
+                Command="{Binding AddBorrowRecordCommand}"
+                Background="#4CAF50"
+                Foreground="White"/>
+        </Grid>
+
+        <DataGrid Grid.Row="1" 
+              ItemsSource="{Binding BorrowRecords}" 
+              AutoGenerateColumns="False"
+              SelectedItem="{Binding SelectedBorrowRecord}" 
+              CanUserAddRows="False" 
+              IsReadOnly="True"
+              RowHeight="32">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="User Name" Binding="{Binding User.Username}" Width="*"/>
+                <DataGridTextColumn Header="Book Title" Binding="{Binding Book.BookName}" Width="*"/>
+                <DataGridTextColumn Header="Borrow Date" Binding="{Binding BorrowDate, StringFormat=\{0:yyyy-MM-dd\}}" Width="120"/>
+                <DataGridTextColumn Header="Return Date" Binding="{Binding ReturnDate, StringFormat=\{0:yyyy-MM-dd\}}" Width="120"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
+
+                <DataGridTemplateColumn Header="Actions" Width="200">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Mark Returned" 
+                                    Command="{Binding DataContext.MarkReturnedCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
+                                    CommandParameter="{Binding}" 
+                                    Margin="2" Background="#4CAF50" Foreground="White"/>
+
+                                <Button Content="Delete" 
+                                    Command="{Binding DataContext.DeleteBorrowCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
+                                    CommandParameter="{Binding}" 
+                                    Margin="2" Background="#F44336" Foreground="White"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Status}" Value="Returned">
+                            <Setter Property="Foreground" Value="Gray"/>
+                            <Setter Property="FontStyle" Value="Italic"/>
+                            <Setter Property="Background" Value="#F9F9F9"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+        </DataGrid>
+    </Grid>
+</UserControl>
